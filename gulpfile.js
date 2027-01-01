@@ -9,9 +9,10 @@ let gulp = require('gulp');
 //=======================================================
 // Include Our Plugins
 //=======================================================
-let critical     = require('critical');
+let { critical } = require('critical');
 let puppeteer    = require('puppeteer');
 let fs           = require('fs');
+let path         = require('path');
 let notify       = require('gulp-notify');
 let notifier     = require('node-notifier');
 var concat       = require('gulp-concat');
@@ -20,69 +21,31 @@ var autoprefixer = require('gulp-autoprefixer');
 var uncss        = require('gulp-uncss');
 const minify     = require('gulp-minify');
 
-// Critical CSS
-gulp.task('critical-css', async () => {
-  critical.generate({
-    base: 'dist/',
-    src: 'https://www.fernandesjoshua.com/',
-    css: ['dist/css/main.css'],
-    dest: 'css/critical/default-critical.css',
-    width: 1300,
-    height: 900,
-    minify: true,
-    timeout: 90000
-  });
-  critical.generate({
-    base: 'dist/',
-    src: 'https://www.fernandesjoshua.com/blog/happy-international-womens-day',
-    css: ['dist/css/main.css'],
-    dest: 'css/critical/article.css',
-    width: 1300,
-    height: 900,
-    minify: true,
-    timeout: 90000
-  });
-  critical.generate({
-    base: 'dist/',
-    src: 'https://www.fernandesjoshua.com/event/getting-started-drupal-commerce',
-    css: ['dist/css/main.css'],
-    dest: 'css/critical/events.css',
-    width: 1300,
-    height: 900,
-    minify: true,
-    timeout: 90000
-  });
-  critical.generate({
-    base: 'dist/',
-    src: 'https://www.fernandesjoshua.com/contact',
-    css: ['dist/css/main.css'],
-    dest: 'css/critical/page.css',
-    width: 1300,
-    height: 900,
-    minify: true,
-    timeout: 90000
-  });
-  critical.generate({
-    base: 'dist/',
-    src: 'https://www.fernandesjoshua.com/product/buddha-statue',
-    css: ['dist/css/main.css'],
-    dest: 'css/critical/product.css',
-    width: 1300,
-    height: 900,
-    minify: true,
-    timeout: 90000
-  });
-  critical.generate({
-    base: 'dist/',
-    src: 'https://www.fernandesjoshua.com/video/getting-started-drupal-post-workshop-summary',
-    css: ['dist/css/main.css'],
-    dest: 'css/critical/videos.css',
-    width: 1300,
-    height: 900,
-    minify: true,
-    timeout: 90000
-  });
+// Critical CSS: one file for each kind of page.
+const criticalPages = {
+  'default-critical.css': 'https://www.fernandesjoshua.com/',
+  'article.css': 'https://www.fernandesjoshua.com/blog/happy-international-womens-day',
+  'events.css': 'https://www.fernandesjoshua.com/event/getting-started-drupal-commerce',
+  'page.css': 'https://www.fernandesjoshua.com/contact',
+  'product.css': 'https://www.fernandesjoshua.com/product/buddha-statue',
+  'videos.css': 'https://www.fernandesjoshua.com/video/getting-started-drupal-post-workshop-summary'
+};
 
+gulp.task('critical-css', async () => {
+  fs.mkdirSync('dist/css/critical', { recursive: true });
+  for (const [file, src] of Object.entries(criticalPages)) {
+    // The "render" engine keeps only the CSS of what is visible in the window.
+    const { css } = await critical({
+      src,
+      css: [path.resolve('dist/css/main.css')],
+      engine: 'render',
+      width: 1300,
+      height: 900,
+      minify: true,
+      timeout: 90000
+    });
+    fs.writeFileSync(path.join('dist/css/critical', file), css);
+  }
 });
 
 // Critical css secondary approach
